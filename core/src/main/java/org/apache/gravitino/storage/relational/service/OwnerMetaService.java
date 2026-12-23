@@ -168,12 +168,7 @@ public class OwnerMetaService {
         ownerId,
         List.of(entityId),
         entityType,
-        () ->
-            SessionUtils.doWithoutCommit(
-                OwnerMetaMapper.class,
-                mapper ->
-                    mapper.softDeleteOwnerRelByMetadataObjectIdAndType(
-                        entityId, metadataObjectType)),
+        () -> retireOwners(List.of(new OwnerRelForDeletion(entityId, metadataObjectType))),
         () ->
             SessionUtils.doWithoutCommit(
                 OwnerMetaMapper.class, mapper -> mapper.insertOwnerRel(ownerRelPO)));
@@ -230,10 +225,7 @@ public class OwnerMetaService {
         ownerId,
         entityIds,
         ownedObjectType,
-        () ->
-            SessionUtils.doWithoutCommit(
-                OwnerMetaMapper.class,
-                mapper -> mapper.batchSoftDeleteOwnerRelByMetadataObjects(deletions)),
+        () -> retireOwners(deletions),
         () ->
             SessionUtils.doWithoutCommit(
                 OwnerMetaMapper.class, mapper -> mapper.batchInsertOwnerRels(ownerRelPOs)));
@@ -349,6 +341,14 @@ public class OwnerMetaService {
         () -> lockPrincipalForOwnerWrite(owner, ownerType, ownerId, metalakeId),
         retirePreviousOwners,
         insertOwners);
+  }
+
+  private void retireOwners(List<OwnerRelForDeletion> retirements) {
+    SessionUtils.doWithoutCommit(
+        OwnerMetaMapper.class,
+        mapper ->
+            mapper.retireOwnersFrom(
+                retirements, mapper.selectLatestOwnerRetiredAt(retirements) + 1));
   }
 
   private void lockMetalakeForOwnerWrite(String metalake, long metalakeId, boolean exclusive) {

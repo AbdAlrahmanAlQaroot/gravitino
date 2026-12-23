@@ -185,6 +185,37 @@ public class OwnerMetaBaseSQLProvider {
         + "</script>";
   }
 
+  public String selectLatestOwnerRetiredAt(
+      @Param("retirements") List<OwnerRelForDeletion> retirements) {
+    return "<script>"
+        + "SELECT COALESCE(MAX(deleted_at), 0) FROM "
+        + OWNER_TABLE_NAME
+        + " WHERE "
+        + "<foreach collection='retirements' item='t' separator=' OR '>"
+        + "(metadata_object_id = #{t.metadataObjectId} AND metadata_object_type = #{t.metadataObjectType})"
+        + "</foreach>"
+        + "</script>";
+  }
+
+  public String retireOwnersFrom(
+      @Param("retirements") List<OwnerRelForDeletion> retirements,
+      @Param("earliestRetiredAt") long earliestRetiredAt) {
+    String now = currentTimestampMillisExpression();
+    return "<script>"
+        + "UPDATE "
+        + OWNER_TABLE_NAME
+        + " SET deleted_at = GREATEST("
+        + now
+        + ", #{earliestRetiredAt}), updated_at = "
+        + now
+        + " WHERE deleted_at = 0 AND ("
+        + "<foreach collection='retirements' item='t' separator=' OR '>"
+        + "(metadata_object_id = #{t.metadataObjectId} AND metadata_object_type = #{t.metadataObjectType})"
+        + "</foreach>"
+        + ")"
+        + "</script>";
+  }
+
   public String batchSoftDeleteOwnerRelByMetadataObjects(
       @Param("deletions") List<OwnerRelForDeletion> deletions) {
     String now = currentTimestampMillisExpression();

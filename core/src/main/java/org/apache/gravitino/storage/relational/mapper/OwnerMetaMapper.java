@@ -102,6 +102,14 @@ public interface OwnerMetaMapper {
   @InsertProvider(type = OwnerMetaSQLProviderFactory.class, method = "batchInsertOwnerRels")
   void batchInsertOwnerRels(@Param("ownerRelPOs") List<OwnerRelPO> ownerRelPOs);
 
+  @SelectProvider(type = OwnerMetaSQLProviderFactory.class, method = "selectLatestOwnerRetiredAt")
+  long selectLatestOwnerRetiredAt(@Param("retirements") List<OwnerRelForDeletion> retirements);
+
+  @UpdateProvider(type = OwnerMetaSQLProviderFactory.class, method = "retireOwnersFrom")
+  void retireOwnersFrom(
+      @Param("retirements") List<OwnerRelForDeletion> retirements,
+      @Param("earliestRetiredAt") long earliestRetiredAt);
+
   @UpdateProvider(
       type = OwnerMetaSQLProviderFactory.class,
       method = "batchSoftDeleteOwnerRelByMetadataObjects")

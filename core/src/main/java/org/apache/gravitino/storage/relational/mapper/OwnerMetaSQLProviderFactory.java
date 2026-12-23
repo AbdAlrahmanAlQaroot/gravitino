@@ -176,6 +176,17 @@ public class OwnerMetaSQLProviderFactory {
     return getProvider().batchInsertOwnerRels(ownerRelPOs);
   }
 
+  public static String selectLatestOwnerRetiredAt(
+      @Param("retirements") List<OwnerRelForDeletion> retirements) {
+    return getProvider().selectLatestOwnerRetiredAt(retirements);
+  }
+
+  public static String retireOwnersFrom(
+      @Param("retirements") List<OwnerRelForDeletion> retirements,
+      @Param("earliestRetiredAt") long earliestRetiredAt) {
+    return getProvider().retireOwnersFrom(retirements, earliestRetiredAt);
+  }
+
   public static String batchSoftDeleteOwnerRelByMetadataObjects(
       @Param("deletions") List<OwnerRelForDeletion> deletions) {
     return getProvider().batchSoftDeleteOwnerRelByMetadataObjects(deletions);
